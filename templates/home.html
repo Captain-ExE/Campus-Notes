@@ -1,0 +1,121 @@
+ {% extends "base.html" %}
+{% block title %}Home — IUBAT Campus Notes{% endblock %}
+
+{% block content %}
+
+<div class="hero-parallax">
+  <div class="hero-overlay"></div>
+
+  <div class="hero-content">
+    <h2 class="hero-title">Share Notes. Help Others. Grow Together.</h2>
+
+    <p class="hero-subtitle">
+      Sharing is caring, upload your PDF notes, lab manuals, and e-books so
+      your classmates can learn faster. Every upload can save someone’s time.
+    </p>
+
+    <div class="hero-actions">
+      {% if user.is_authenticated %}
+        <button class="btn-primary"><a href="{% url 'notes:create' %}">Upload PDF</a></button>
+      {% else %}
+        <a class="btn-primary" href="{% url 'login' %}">Login to Upload</a>
+      {% endif %}
+      <a class="btn-secondary" href="{% url 'notes:list' %}">Browse All Notes</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num">{{ notes|length }}</div>
+        <div class="hero-stat-label">Available Notes</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">PDF</div>
+        <div class="hero-stat-label">uploads only</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">Fast</div>
+        <div class="hero-stat-label">Search & filter</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% include "partials/filters_topbar.html" %}
+
+{% if most_downloaded %}
+  <div class="section-title" style="margin-top: 10px">
+    <h3>Most Downloaded Notes</h3>
+    <p class="muted">Popular among students</p>
+  </div>
+
+  <div class="cards">
+    {% for n in most_downloaded %}
+      <a class="note-card" href="{% url 'notes:detail' n.id %}">
+        <div class="note-top">
+          <div class="note-title">{{ n.title }}</div>
+          <div class="note-meta">
+            {{ n.course }} • {{ n.department }} • {{ n.semester }}
+            {% if n.is_verified %}
+              <span style="margin-left: 8px; font-weight: 900; color: #1e4d7b;">✅ Verified</span>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if n.description %}
+          <div class="note-desc">{{ n.description|truncatechars:100 }}</div>
+        {% endif %}
+
+        <div class="note-footer">
+          <div class="note-uploader">
+            {{ n.author.get_full_name|default:n.author.email }} • {{ n.created_at|date:"Y-m-d" }}
+          </div>
+          <div class="note-stats">⬇ {{ n.downloads_count }}</div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="parallax"><h3>Best Platform for sharing notes 😉</h3></div>
+
+<div class="section-title">
+  <h3>Recent Notes</h3>
+  <p class="muted">{{ notes|length }} result(s)</p>
+</div>
+
+{% if notes %}
+  <div class="cards">
+    {% for n in notes %}
+      <a class="note-card" href="{% url 'notes:detail' n.id %}">
+        <div class="note-top">
+          <div class="note-title">{{ n.title }}</div>
+          <div class="note-meta">
+            {{ n.course }} • {{ n.department }} • {{ n.semester }}
+            {% if n.is_verified %}
+              <span style="margin-left: 8px; font-weight: 900; color: #1e4d7b;">✅ Verified</span>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if n.description %}
+          <div class="note-desc">{{ n.description|truncatechars:120 }}</div>
+        {% endif %}
+
+        <div class="note-footer">
+          <div class="note-uploader">
+            {{ n.author.get_full_name|default:n.author.email }} • {{ n.created_at|date:"Y-m-d" }}
+          </div>
+          <div class="note-stats">
+            👁 {{ n.views_count }} &nbsp; ⬇ {{ n.downloads_count }}
+          </div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <p>No notes found. Try another keyword or remove filters.</p>
+  </div>
+{% endif %}
+
+{% endblock %}

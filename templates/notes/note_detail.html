@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ note.title }} — IUBAT Campus Notes{% endblock %}
+
+{% block content %}
+<h2 style="margin-bottom:6px;">
+  {{ note.title }}
+  {% if note.is_verified %}
+    <span style="font-size:12px; font-weight:900; color:#1e4d7b; margin-left:8px;">
+      ✅ Verified
+    </span>
+  {% endif %}
+</h2>
+
+<p><b>Department:</b> {{ note.department }}</p>
+<p><b>Course:</b> {{ note.course }}</p>
+<p><b>Semester:</b> {{ note.semester }}</p>
+<p><b>Uploaded by:</b> {{ note.author.get_full_name|default:note.author.email }}</p>
+<p><b>Upload date:</b> {{ note.created_at|date:"Y-m-d" }}</p>
+
+{% if note.description %}
+  <p><b>Description:</b><br>{{ note.description }}</p>
+{% endif %}
+
+<p>
+  <b>Views:</b> {{ note.views_count }} |
+  <b>Downloads:</b> {{ note.downloads_count }}
+</p>
+
+<!-- Verification details -->
+{% if note.is_verified %}
+  <p style="margin-top:10px;">
+    <b>✅ Verified</b>
+    {% if note.verified_by %}
+      by {{ note.verified_by.get_full_name|default:note.verified_by.email }}
+    {% endif %}
+    {% if note.verified_at %}
+      on {{ note.verified_at|date:"Y-m-d" }}
+    {% endif %}
+  </p>
+{% endif %}
+
+<p style="margin-top:14px;">
+  <a class="btn-primary" href="{% url 'notes:download' note.id %}">Download PDF</a>
+</p>
+
+<!-- Teacher / Staff actions -->
+{% if user.is_authenticated %}
+  {% if user.is_staff or user.role == "teacher" %}
+    {% if not note.is_verified %}
+      <form method="post" action="{% url 'notes:verify' note.id %}" style="margin-top:10px;">
+        {% csrf_token %}
+        <button type="submit" class="mini-btn">Mark Verified</button>
+      </form>
+    {% endif %}
+  {% endif %}
+
+  {% if user.is_staff and note.is_verified %}
+    <form method="post" action="{% url 'notes:unverify' note.id %}" style="margin-top:8px;">
+      {% csrf_token %}
+      <button type="submit" class="mini-btn danger">Unverify</button>
+    </form>
+  {% endif %}
+{% endif %}
+
+<!-- Owner / Staff edit-delete -->
+{% if user.is_authenticated %}
+  {% if user.is_staff or user.id == note.author_id %}
+    <p style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+      <a class="mini-btn" href="{% url 'notes:edit' note.id %}">Edit</a>
+      <a class="mini-btn danger" href="{% url 'notes:delete' note.id %}">Delete</a>
+    </p>
+  {% endif %}
+{% endif %}
+
+<div class="comments-section">
+  <h3>Comments ({{ comments|length }})</h3>
+
+  {% if comments %}
+    {% for comment in comments %}
+      <div class="comment-card">
+        <div class="comment-header">
+          <strong>{{ comment.user.get_full_name|default:comment.user.email }}</strong>
+          <span class="muted">• {{ comment.created_at|date:"M d, Y H:i" }}</span>
+        </div>
+        <p class="comment-text">{{ comment.text|linebreaks }}</p>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">No comments yet. Be the first to comment!</p>
+  {% endif %}
+</div>
+
+{% if user.is_authenticated %}
+  <form method="post" style="margin-bottom: 16px;">
+    {% csrf_token %}
+    {{ form }}
+    <button type="submit" class="btn-primary">Post Comment</button>
+  </form>
+{% else %}
+  <p class="muted"><a href="{% url 'login' %}">Login</a> to post a comment.</p>
+{% endif %}
+
+{% endblock %}

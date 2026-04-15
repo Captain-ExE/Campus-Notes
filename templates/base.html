@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{% block title %}IUBAT Campus Notes{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}" />
+  </head>
+  <body>
+    <header class="navbar">
+      <a href="{% url 'home' %}" class="brand">IUBAT Campus Notes</a>
+
+      <nav class="nav-links">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'notes:list' %}">All Notes</a>
+
+        {% if user.is_authenticated %} {% if user.is_staff %}
+        <a href="{% url 'admin_profile' %}">Profile</a>
+        {% else %}
+        <a href="{% url 'profile' %}">Profile</a>
+        {% endif %}
+
+        <a href="{% url 'logout' %}" class="nav-btn danger">Logout</a>
+        {% else %}
+        <a href="{% url 'login' %}">Login</a>
+        <a href="{% url 'register' %}" class="nav-btn">Register</a>
+        {% endif %}
+      </nav>
+    </header>
+
+    {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+      <li>{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <main class="page-content">
+      <div class="container">{% block content %}{% endblock %}</div>
+    </main>
+  </body>
+</html>

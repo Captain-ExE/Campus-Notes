@@ -1,0 +1,15 @@
+<form method="get" class="search-panel">
+  <input type="text" name="q" placeholder="Search by title, course, keyword..." value="{{ q }}">
+
+  <input type="text" name="department" placeholder="Department (e.g., CSE)" value="{{ department }}">
+  <input type="text" name="course" placeholder="Course (e.g., CSE101)" value="{{ course }}">
+  <input type="text" name="semester" placeholder="Semester (e.g., Spring 2026)" value="{{ semester }}">
+
+  <select name="sort">
+    <option value="newest" {% if sort == "newest" %}selected{% endif %}>Sort: Newest</option>
+    <option value="downloads" {% if sort == "downloads" %}selected{% endif %}>Sort: Most Downloaded</option>
+  </select>
+
+  <button type="submit" class="btn-apply">Apply</button>
+  <a class="btn-reset" href="{{ request.path }}">Reset</a>
+</form>

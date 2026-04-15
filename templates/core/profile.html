@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Profile — IUBAT Campus Notes{% endblock %}
+
+{% block content %}
+<h2>My Profile</h2>
+
+<!-- User Info -->
+<div class="card">
+  <h3>User Information</h3>
+  <p><b>Name:</b> {{ request.user.get_full_name|default:"(No name)" }}</p>
+  <p><b>Email:</b> {{ request.user.email }}</p>
+  <p><b>Department:</b> {{ request.user.department|default:"(Not set)" }}</p>
+  <p><b>Role:</b> {{ request.user.role|default:"student" }}</p>
+</div>
+
+<!-- Stats -->
+<div class="grid-3">
+  <div class="stat-card">
+    <div class="stat-number">{{ stats.my_uploads }}</div>
+    <div class="stat-label">My Uploads</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">{{ stats.my_views }}</div>
+    <div class="stat-label">Total Views</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">{{ stats.my_downloads }}</div>
+    <div class="stat-label">Total Downloads</div>
+  </div>
+</div>
+
+<!-- Upload shortcut (works later when Notes module is built) -->
+<div style="margin: 18px 0;">
+  <a class="btn-primary" href="{% url 'notes:create' %}">Upload PDF</a>
+  <small style="display:block;margin-top:6px;">(We will connect this after Notes module)</small>
+</div>
+
+<hr/>
+
+<!-- My Uploads -->
+<h3>My Uploaded PDFs</h3>
+
+{% if my_notes %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Course</th>
+          <th>Date</th>
+          <th>Downloads</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for n in my_notes %}
+        <tr>
+          <td><a href="{% url 'notes:detail' n.id %}">{{ n.title }}</a></td>
+          <td>{{ n.course }}</td>
+          <td>{{ n.created_at|date:"Y-m-d" }}</td>
+          <td>{{ n.downloads_count }}</td>
+          <td class="actions-cell">
+            <a class="mini-btn" href="{% url 'notes:edit' n.id %}">Edit</a>
+            <a class="mini-btn danger" href="{% url 'notes:delete' n.id %}">Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p>You haven’t uploaded any PDFs yet.</p>
+{% endif %}
+
+{% if request.user.role == "teacher" %}
+  <hr/>
+  <h3>Verified Notes (Teacher)</h3>
+  <p>Verified notes list will appear here later.</p>
+{% endif %}
+
+{% endblock %}

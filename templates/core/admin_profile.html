@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Admin Profile — IUBAT Campus Notes{% endblock %}
+
+{% block content %}
+<h2>Admin Dashboard</h2>
+
+<!-- Admin Info -->
+<div class="card">
+  <h3>Admin Information</h3>
+  <p><b>Name:</b> {{ request.user.get_full_name|default:"(No name)" }}</p>
+  <p><b>Email:</b> {{ request.user.email }}</p>
+  <p><b>Staff:</b> {% if request.user.is_staff %}Yes{% else %}No{% endif %}</p>
+</div>
+
+<!-- Stats -->
+<div class="grid-3">
+  <div class="stat-card">
+    <div class="stat-number">{{ total_users }}</div>
+    <div class="stat-label">Total Users</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">{{ total_pdfs }}</div>
+    <div class="stat-label">Total Uploaded PDFs</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">{{ total_teachers }}</div>
+    <div class="stat-label">Total Teachers</div>
+  </div>
+</div>
+
+<!-- Upload shortcut -->
+<div style="margin: 18px 0;">
+  <a class="btn-primary" href="{% url 'notes:create' %}">Upload PDF (Admin)</a>
+  <small style="display:block;margin-top:6px;">(We will connect this after Notes module)</small>
+</div>
+
+<hr/>
+
+<!-- User Management -->
+<h3>Users</h3>
+<form method="get" class="filter-row">
+  <input type="text" name="q" placeholder="Search by email/username/name..." value="{{ q }}">
+  <select name="role">
+    <option value="">All roles</option>
+    <option value="student" {% if role == "student" %}selected{% endif %}>Student</option>
+    <option value="teacher" {% if role == "teacher" %}selected{% endif %}>Teacher</option>
+    <option value="admin" {% if role == "admin" %}selected{% endif %}>Admin</option>
+  </select>
+  <button type="submit">Filter</button>
+</form>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Email</th>
+        <th>Name</th>
+        <th>Role</th>
+        <th>Joined</th>
+        <th style="min-width: 240px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.email }}</td>
+        <td>{{ u.get_full_name|default:"(No name)" }}</td>
+        <td>
+          {{ u.role }}
+          {% if u.is_superuser %}
+            <span style="font-size:12px; color:#555;">(superuser)</span>
+          {% endif %}
+          {% if u.id == request.user.id %}
+            <span style="font-size:12px; color:#555;">(you)</span>
+          {% endif %}
+        </td>
+        <td>{{ u.date_joined|date:"Y-m-d" }}</td>
+
+        <td class="actions-cell" style="white-space: nowrap;">
+          {% if u.is_superuser %}
+            <span style="color:#666; font-size:12px;">Superuser protected</span>
+          {% else %}
+
+            {% if u.role != "teacher" %}
+              <form method="post" action="{% url 'admin_make_teacher' u.id %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="mini-btn">Make Teacher</button>
+              </form>
+            {% else %}
+              <form method="post" action="{% url 'admin_make_student' u.id %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="mini-btn">Make Student</button>
+              </form>
+            {% endif %}
+
+            {% if u.id != request.user.id %}
+              <form method="post"
+                    action="{% url 'admin_delete_user' u.id %}"
+                    style="display:inline;"
+                    onsubmit="return confirm('Delete user {{ u.email }}? This cannot be undone!');">
+                {% csrf_token %}
+                <button type="submit" class="mini-btn danger">Delete</button>
+              </form>
+            {% else %}
+              <span style="color:#666; font-size:12px;">You can’t delete yourself</span>
+            {% endif %}
+
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5">No users found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<hr/>
+
+<!-- PDF Management (placeholder) -->
+<h3>All Uploaded PDFs</h3>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Course</th>
+        <th>Uploader</th>
+        <th>Date</th>
+        <th>Downloads</th>
+        <th style="min-width: 220px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for n in pdfs %}
+      <tr>
+        <td>
+          <a href="{% url 'notes:detail' n.id %}">{{ n.title }}</a>
+        </td>
+        <td>{{ n.course }}</td>
+        <td>{{ n.author.get_full_name|default:n.author.email }}</td>
+        <td>{{ n.created_at|date:"Y-m-d" }}</td>
+        <td>{{ n.downloads_count }}</td>
+        <td class="actions-cell">
+          <a class="mini-btn" href="{% url 'notes:edit' n.id %}">Edit</a>
+          <a class="mini-btn danger" href="{% url 'notes:delete' n.id %}">Delete</a>
+          <a class="mini-btn" href="{% url 'notes:download' n.id %}">Download</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6">No PDFs uploaded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

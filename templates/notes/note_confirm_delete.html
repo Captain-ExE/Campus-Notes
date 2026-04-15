@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete Note — IUBAT Campus Notes{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h3>Delete Note</h3>
+  <p>Are you sure you want to delete <b>{{ note.title }}</b>?</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <button class="mini-btn danger" type="submit">Yes, Delete</button>
+    <a class="mini-btn" href="{% url 'notes:detail' note.id %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
